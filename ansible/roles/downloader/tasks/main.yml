@@ -15,6 +15,7 @@
     - { path: "sonarr-config", owner: "0" }
     - { path: "doplarr", owner: "0" }
     - { path: "seerr", owner: "1000" }   # Seerr runs as UID 1000
+    - { path: "recyclarr", owner: "1000" }   # Recyclarr runs as UID 1000
 
 - name: Compose files
   ansible.builtin.copy:
@@ -39,6 +40,31 @@
     mode: "0644"
   diff: false
   notify: Restart doplarr
+
+- name: Recyclarr config (quality profiles, custom formats, size limits)
+  ansible.builtin.copy:
+    src: recyclarr.yml
+    dest: /opt/downloader/recyclarr/recyclarr.yml
+    owner: "1000"
+    group: "1000"
+    mode: "0644"
+
+- name: Recyclarr secrets (Radarr/Sonarr API keys)
+  ansible.builtin.template:
+    src: recyclarr-secrets.yml.j2
+    dest: /opt/downloader/recyclarr/secrets.yml
+    owner: "1000"
+    group: "1000"
+    mode: "0600"
+  diff: false
+
+- name: Unpackerr API keys (Sonarr/Radarr, from Vault)
+  ansible.builtin.template:
+    src: unpackerr.env.j2
+    dest: /opt/downloader/unpackerr.env
+    mode: "0600"
+  no_log: true
+  diff: false
 
 - name: Stack up (docker-compose.yml + override)
   community.docker.docker_compose_v2:

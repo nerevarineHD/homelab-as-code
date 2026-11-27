@@ -17,7 +17,7 @@ This is a sanitized, read-only mirror of a private repo, published by
 |---|---|---|
 | 100 | Samba file shares | bind mounts from the ZFS pools |
 | 101 | Plex: retired 2026-11-06 | |
-| 102 | Gluetun VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Seerr, DoplarrRS | requests via website or Discord bot |
+| 102 | Gluetun VPN, qBittorrent, Prowlarr, Radarr, Sonarr, Seerr, DoplarrRS, Recyclarr, Unpackerr | requests via website or Discord bot; quality profiles and size caps synced from TRaSH Guides by Recyclarr; packed (RAR) releases unpacked by Unpackerr |
 | 103 | Omada SDN controller | manages the router, switch and access points |
 | 104 | Prometheus, Grafana, Uptime Kuma, pve-exporter | dashboards and alert rules provisioned from this repo |
 | 105 | Pi-hole v6 + Unbound | whole-house DNS for every VLAN, split-horizon for the public names |
@@ -31,9 +31,10 @@ This is a sanitized, read-only mirror of a private repo, published by
 | VM 113 | Home Assistant OS | the only appliance VM; one NIC on the LAN, one on the IoT VLAN with no gateway |
 | VM 114 | Codex sandbox VM | non-sudo user, Codex CLI in its own sandbox; Proxmox firewall default-drop, public egress only, read-only copy of the lab docs |
 | 115 | Lab wiki | rebuilds the docs every 15 min with MkDocs, nginx for the LAN only (never behind Caddy) |
+| 116 | Start page (Homepage) | `http://home.lan`, LAN and admin only: a tile per service with a live status dot, widgets, quick-launch, custom theme; widget keys from the vault, Proxmox firewall allows the LAN to port 80 and nothing else |
 
 Host: Ryzen 9 3900X, 64 GB RAM, NVMe boot pool, three ZFS data pools (media, bulk, an 18 TB backup
-target). Containers 100 and 102–104 are privileged (bind mounts, Docker); 105–112 and 115 are unprivileged.
+target). Containers 100 and 102–104 are privileged (bind mounts, Docker); 105–112, 115 and 116 are unprivileged.
 
 ## Network
 
@@ -52,7 +53,7 @@ flowchart LR
     jellyfin["CT 106 Jellyfin :8096"]
     seerr["CT 102 Seerr :5055"]
     pihole["CT 105 Pi-hole"]
-    other["CTs 100, 103, 104, 108, 110, 112"]
+    other["CTs 100, 103, 104, 108, 110, 112, 115, 116"]
     agent["CT 111 agent<br/>Proxmox firewall: internet only"]
   end
 
@@ -85,7 +86,7 @@ flowchart LR
 
 - [`tofu/`](tofu): one resource per container, pinned IDs/MACs/IPs, Cloudflare DNS (SPF/DMARC "no mail"
   records for domains that never send email). Imported from the running system; no plan diff.
-- [`ansible/`](ansible): 19 roles, one play per container, run from the host. Config is managed;
+- [`ansible/`](ansible): 23 roles, one play per container, run from the host. Config is managed;
   app data (libraries, databases, metrics) is not, and comes back from backups.
 - Grafana is fully provisioned: data source with a pinned UID, dashboards as JSON, alert rules,
   notification policy and the Discord contact point (webhook from the vault). Rules are locked in
@@ -144,7 +145,7 @@ nightly one, and a provisioning file Grafana can't read takes all of Grafana dow
 
 ```
 tofu/        OpenTofu: containers, VMs, GPU passthrough, firewall rules, Cloudflare DNS
-ansible/     inventory, site.yml, 22 roles, group_vars (vault.example.yml here)
+ansible/     inventory, site.yml, 23 roles, group_vars (vault.example.yml here)
 scripts/     publish-public.sh, collect.sh (live-config snapshot with secrets scrubbed),
              tofu-env.sh, media-library maintenance scripts
 .github/     CI, including docs-check (below)

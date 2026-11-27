@@ -1,0 +1,4 @@
+---
+homepage_dir: /opt/homepage
+# Names the browser may use for the page. Homepage refuses any other Host header.
+homepage_allowed_hosts: home.lan,192.168.0.29

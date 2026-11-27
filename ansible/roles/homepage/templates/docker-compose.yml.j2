@@ -1,0 +1,15 @@
+# Managed by Ansible (roles/homepage). The LAN start page at http://home.lan. LAN only.
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.8.0
+    container_name: homepage
+    ports:
+      - "80:3000"
+    env_file: .env                  # HOMEPAGE_VAR_* widget keys, from Vault (0600)
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS={{ homepage_allowed_hosts }}
+      - TZ=America/Los_Angeles
+    volumes:
+      - ./config:/app/config
+      - ./images:/app/public/images:ro
+    restart: unless-stopped

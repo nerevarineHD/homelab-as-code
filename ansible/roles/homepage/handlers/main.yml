@@ -1,0 +1,8 @@
+---
+# Homepage re-reads services/settings/bookmarks on page load; only the compose file and
+# the .env need a container restart.
+- name: Restart homepage
+  ansible.builtin.command: docker compose up -d --force-recreate
+  args:
+    chdir: "{{ homepage_dir }}"
+  changed_when: true   # only runs when needed (when:/handler)

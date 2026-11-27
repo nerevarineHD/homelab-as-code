@@ -1,0 +1,15 @@
+---
+# Managed by Ansible (roles/homepage). The header row: logo mark, wordmark, clock.
+- logo:
+    icon: /images/mark.svg
+
+- greeting:
+    text_size: 2xl
+    text: lab lab
+
+- datetime:
+    text_size: md
+    format:
+      dateStyle: medium
+      timeStyle: short
+      hourCycle: h12

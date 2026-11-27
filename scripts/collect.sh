@@ -10,7 +10,7 @@ REPO=/root/homelab
 REMOTE=git@github.com:<you>/homelab.git
 
 # CT id -> folder name
-declare -A CTS=( [100]=storage [101]=plex [102]=downloader [103]=omada [104]=monitoring [105]=dns [106]=jellyfin [107]=proxy [108]=games [109]=valheim [110]=ai [111]=agent [112]=scripts )
+declare -A CTS=( [100]=storage [101]=plex [102]=downloader [103]=omada [104]=monitoring [105]=dns [106]=jellyfin [107]=proxy [108]=games [109]=valheim [110]=ai [111]=agent [112]=scripts [116]=home )
 
 # App files to capture inside each CT (paths relative to /, globs/find allowed)
 declare -A CT_FILES=(
@@ -27,6 +27,7 @@ declare -A CT_FILES=(
   [110]="opt/openwebui/docker-compose.yml etc/systemd/system/ollama.service"   # not .env: OpenRouter keys
   [111]="etc/claude-code/managed-settings.json"
   [112]="opt/scripts"   # not etc/scripts: the jobs' secrets
+  [116]="opt/homepage/docker-compose.yml \$(find opt/homepage/config -maxdepth 1 -name '*.yaml')"   # not .env: widget keys
 )
 
 # Per-CT system tweaks worth keeping everywhere (IPv6 workarounds etc.)

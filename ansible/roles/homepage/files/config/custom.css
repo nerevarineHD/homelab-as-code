@@ -1,0 +1,90 @@
+/* Managed by Ansible (roles/homepage). lab lab theme: night navy, hot pink, cyan.
+   Homepage loads this file without a login, so it holds style only, never URLs or names. */
+
+:root {
+  --dp-pink: 255 62 165;
+  --dp-violet: 168 85 247;
+  --dp-cyan: 34 211 238;
+  --dp-ink: 11 15 30;
+  --dp-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Header: the wordmark in mono with a pink-to-cyan fill */
+.information-widget-greeting span {
+  font-family: var(--dp-mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, rgb(var(--dp-pink)), rgb(var(--dp-violet)) 55%, rgb(var(--dp-cyan)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.information-widget-logo img {
+  filter: drop-shadow(0 0 10px rgb(var(--dp-pink) / 0.45));
+}
+
+/* Group headers: small caps mono with a cyan prompt */
+.service-group-name,
+.bookmark-group-name {
+  font-family: var(--dp-mono);
+  font-size: 0.95rem !important;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  color: rgb(226 232 240) !important;
+}
+.service-group-name::before,
+.bookmark-group-name::before {
+  content: "~/";
+  color: rgb(var(--dp-cyan));
+  margin-right: 0.15em;
+}
+.service-group-icon,
+.bookmark-group-icon {
+  color: rgb(var(--dp-pink));
+}
+
+/* Cards: darker glass so the grid stays behind them, glow on hover */
+.service-card,
+.bookmark > a {
+  background: rgb(var(--dp-ink) / 0.72) !important;
+  border: 1px solid rgb(var(--dp-violet) / 0.22) !important;
+  backdrop-filter: blur(6px);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.service-card:hover,
+.bookmark > a:hover {
+  border-color: rgb(var(--dp-pink) / 0.7) !important;
+  box-shadow: 0 0 0 1px rgb(var(--dp-pink) / 0.25), 0 0 22px rgb(var(--dp-pink) / 0.22);
+  transform: translateY(-1px);
+}
+
+.service-name {
+  letter-spacing: 0.01em;
+}
+.service-description,
+.bookmark-description {
+  color: rgb(148 163 184) !important;
+}
+
+/* Widget blocks inside cards */
+.service-block {
+  background: rgb(var(--dp-violet) / 0.1) !important;
+}
+
+/* Keyboard focus stays visible on the dark theme */
+a:focus-visible {
+  outline: 2px solid rgb(var(--dp-cyan));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .bookmark > a {
+    transition: none;
+  }
+  .service-card:hover,
+  .bookmark > a:hover {
+    transform: none;
+  }
+}

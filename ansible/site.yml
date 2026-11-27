@@ -91,6 +91,11 @@
   roles:
     - wiki
 
+- name: Start page (CT 116, LAN only)
+  hosts: home
+  roles:
+    - homepage
+
 - name: Dedicated Codex VM (114)
   hosts: codex
   roles:

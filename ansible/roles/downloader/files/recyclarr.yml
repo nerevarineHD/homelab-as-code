@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://schemas.recyclarr.dev/v8/config-schema.json
+# Recyclarr syncs TRaSH Guides quality profiles, custom formats and size limits into
+# Radarr and Sonarr: daily from its own cron, or now with
+#   docker exec recyclarr recyclarr sync            (add --preview to only show the diff)
+# Managed by Ansible (roles/downloader). Change it here, not in the Radarr/Sonarr UI:
+# the next sync puts the UI back. API keys come from secrets.yml (Vault).
+#
+# Goal: clean 1080p files around 10 GB per movie or less. Never full discs (BR-DISK),
+# 3D, remuxes or LQ groups. A release whose name hides that it is a disc still loses
+# its -10000 custom-format score, and anything over the size cap is rejected.
+# Sizes are MB per minute of runtime: 85 MB/min is about 10 GB for a 2-hour movie.
+# A rejected release can still be grabbed by hand from Interactive Search.
+
+radarr:
+  movies:
+    base_url: http://radarr:7878
+    api_key: !secret radarr_api_key
+
+    quality_definition:
+      type: movie
+      qualities:
+        - { name: Bluray-1080p, max: 85, preferred: 60 }
+        - { name: WEBDL-1080p, max: 85, preferred: 60 }
+        - { name: WEBRip-1080p, max: 85, preferred: 60 }
+        - { name: Bluray-720p, max: 50, preferred: 35 }
+        - { name: WEBDL-720p, max: 50, preferred: 35 }
+        - { name: WEBRip-720p, max: 50, preferred: 35 }
+
+    quality_profiles:
+      # TRaSH "HD Bluray + WEB": 1080p Bluray encodes and WEB, 720p Bluray as fallback.
+      # BR-DISK, remux and 2160p are not allowed qualities in it.
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9  # HD Bluray + WEB
+        reset_unmatched_scores:
+          enabled: true
+
+    custom_format_groups:
+      add:
+        # -10000 each: 3D, BR-DISK, LQ, LQ (Release Title), Upscaled, Extras, AV1,
+        # Bad Dual Groups, Sing-Along and B&W editions, Line/Mic dubbed, Generated HDR.
+        - trash_id: a3ac6af01d78e4f21fcb75f601ac96df  # [Unwanted] Unwanted Formats
+      skip:
+        # The guide blocks x265 at 1080p (too many bad re-encodes). Size beats that
+        # here, so x265 is allowed; LQ groups are still blocked by Unwanted Formats.
+        - f8bf8eab4617f12dfdbd16303d8da245  # [Optional] Golden Rule HD
+
+sonarr:
+  series:
+    base_url: http://sonarr:8989
+    api_key: !secret sonarr_api_key
+
+    quality_definition:
+      type: series
+      qualities:
+        # 50 MB/min is about 2.2 GB for a 45-minute episode, ~10-20 GB a season.
+        - { name: WEBDL-1080p, max: 50, preferred: 25 }
+        - { name: WEBRip-1080p, max: 50, preferred: 25 }
+
+    quality_profiles:
+      # TRaSH "WEB-1080p": WEB-DL/WEBRip 1080p only (streaming-service releases).
+      - trash_id: 72dae194fc92bf828f32cde7744e51a1  # WEB-1080p
+        reset_unmatched_scores:
+          enabled: true
+
+    custom_format_groups:
+      add:
+        - trash_id: 59c3af66780d08332fdc64e68297098f  # [Unwanted] Unwanted Formats (BR-DISK, LQ, ...)
+        - trash_id: 85fae4a2294965b75710ef2989c850eb  # [Streaming Services] HD/UHD boost
+        - trash_id: 74aff4168620ed49dcc67e92b2c2a5b4  # [Optional] Language Profiles (Not Original)
+      skip:
+        - 158188097a58d7687dee647e04af0da3  # [Optional] Golden Rule HD: x265 allowed, as above

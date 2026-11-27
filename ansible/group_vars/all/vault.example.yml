@@ -5,6 +5,10 @@ vault_crowdsec_caddy_bouncer_key: CHANGE_ME
 vault_discord_user_id: CHANGE_ME
 vault_doplarr_discord_token: CHANGE_ME
 vault_grafana_discord_webhook: CHANGE_ME
+vault_homepage_jellyfin_key: CHANGE_ME
+vault_homepage_pihole_key: CHANGE_ME
+vault_homepage_pve_token: CHANGE_ME
+vault_homepage_tracker_url: CHANGE_ME
 vault_kuma_push_backup_replicate: CHANGE_ME
 vault_kuma_push_offsite: CHANGE_ME
 vault_kuma_push_swim_watch: CHANGE_ME
@@ -18,8 +22,10 @@ vault_pia_user: CHANGE_ME
 vault_pihole_admin_password: CHANGE_ME
 vault_proxmox_discord_token: CHANGE_ME
 vault_pve_exporter_token_value: CHANGE_ME
+vault_radarr_api_key: CHANGE_ME
 vault_samba_plexuser_password: CHANGE_ME
 vault_seerr_api_key: CHANGE_ME
+vault_sonarr_api_key: CHANGE_ME
 vault_stardew_api_key: CHANGE_ME
 vault_stardew_server_password: CHANGE_ME
 vault_stardew_steam_password: CHANGE_ME

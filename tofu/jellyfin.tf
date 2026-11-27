@@ -21,7 +21,7 @@ resource "proxmox_virtual_environment_container" "jellyfin" {
 
   disk {
     datastore_id = "local-zfs"
-    size         = 24
+    size         = 40
   }
 
   features {

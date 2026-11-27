@@ -1,3 +1,9 @@
+variable "codex_tv_research_access" {
+  type        = bool
+  description = "Temporary owner-run office-TV access: VM114 to TV TCP3000/3001 and TV to VM114 TCP8080. Close after the approved test window."
+  default     = false
+}
+
 # Additive: CT111 and all existing resources remain unchanged.
 # Enabled by default since VM 114 was created (Nov 8, 2026).
 variable "codex_vm_enabled" {
@@ -152,6 +158,29 @@ resource "proxmox_virtual_environment_firewall_rules" "codex" {
     source  = "192.168.0.10"
     proto   = "tcp"
     dport   = "22"
+  }
+  # Both exceptions precede private-range drops. Only the office TV is allowed.
+  dynamic "rule" {
+    for_each = var.codex_tv_research_access ? [1] : []
+    content {
+      type    = "in"
+      action  = "ACCEPT"
+      comment = "Temporary office TV to owner-run HTTP server"
+      source  = "192.168.40.50"
+      proto   = "tcp"
+      dport   = "8080"
+    }
+  }
+  dynamic "rule" {
+    for_each = var.codex_tv_research_access ? [1] : []
+    content {
+      type    = "out"
+      action  = "ACCEPT"
+      comment = "Temporary owner-run SSAP to office TV only"
+      dest    = "192.168.40.50"
+      proto   = "tcp"
+      dport   = "3000,3001"
+    }
   }
   rule {
     type    = "out"

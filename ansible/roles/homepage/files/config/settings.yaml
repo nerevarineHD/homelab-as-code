@@ -1,0 +1,50 @@
+---
+# Managed by Ansible (roles/homepage). Docs: https://gethomepage.dev/configs/settings/
+title: lab lab
+description: LAN start page for the homelab
+favicon: /images/mark.svg
+theme: dark
+color: slate
+headerStyle: clean
+cardStyle: hairline
+statusStyle: dot          # one green/red dot per tile (siteMonitor)
+hideVersion: true
+disableUpdateCheck: true  # Renovate proposes upgrades
+target: _blank
+disableIndexing: true
+
+background:
+  image: /images/background.svg
+  opacity: 100
+
+# Start typing anywhere on the page: matching tiles and bookmarks appear, Enter opens the top one.
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: true
+  hideVisitURL: false
+
+layout:
+  Media:
+    style: row
+    columns: 3
+    icon: mdi-filmstrip
+  Infrastructure:
+    style: row
+    columns: 4
+    icon: mdi-server
+  Network:
+    icon: mdi-lan
+  AI:
+    icon: mdi-robot-outline
+  Home:
+    icon: mdi-home-automation
+  Games:
+    icon: mdi-gamepad-variant-outline
+  Docs:
+    icon: mdi-book-open-variant
+  Lab code:
+    icon: mdi-source-branch
+  Accounts:
+    icon: mdi-account-key-outline
+  Public:
+    icon: mdi-earth

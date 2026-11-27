@@ -1,0 +1,143 @@
+---
+# Managed by Ansible (roles/homepage). One tile per service, from the wiki's Overview table.
+# href = what the browser opens; siteMonitor = what CT 116 checks for the status dot.
+# {{HOMEPAGE_VAR_*}} are filled from /opt/homepage/.env (Vault) inside the container.
+# Docs: https://gethomepage.dev/configs/services/
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.svg
+        href: http://192.168.0.21:8096
+        description: Media server · CT 106
+        siteMonitor: http://192.168.0.21:8096/health
+        widget:
+          type: jellyfin
+          url: http://192.168.0.21:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          version: 2           # Jellyfin 12.x; set 1 if the server is still on 10.11
+          enableBlocks: true
+          enableNowPlaying: true
+          enableMediaControl: false
+    - Seerr:
+        icon: seerr.svg
+        href: http://192.168.0.13:5055
+        description: Requests · request.example.net
+        siteMonitor: http://192.168.0.13:5055
+        widget:
+          type: seerr
+          url: http://192.168.0.13:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+    - qBittorrent:
+        icon: qbittorrent.svg
+        href: http://192.168.0.13:8080
+        description: Torrents, behind Gluetun (VPN)
+        siteMonitor: http://192.168.0.13:8080
+    - Radarr:
+        icon: radarr.svg
+        href: http://192.168.0.13:7878
+        description: Movies
+        siteMonitor: http://192.168.0.13:7878
+        widget:
+          type: radarr
+          url: http://192.168.0.13:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          enableQueue: true
+    - Sonarr:
+        icon: sonarr.svg
+        href: http://192.168.0.13:8989
+        description: TV
+        siteMonitor: http://192.168.0.13:8989
+        widget:
+          type: sonarr
+          url: http://192.168.0.13:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          enableQueue: true
+    - Prowlarr:
+        icon: prowlarr.svg
+        href: http://192.168.0.13:9696
+        description: Indexers
+        siteMonitor: http://192.168.0.13:9696
+
+- Infrastructure:
+    - Proxmox:
+        icon: proxmox.svg
+        href: https://192.168.0.10:8006
+        description: pve · self-signed cert
+        siteMonitor: https://192.168.0.10:8006
+        widget:
+          type: proxmox
+          url: https://192.168.0.10:8006
+          username: homepage@pve!home    # read-only token (PVEAuditor)
+          password: "{{HOMEPAGE_VAR_PVE_TOKEN}}"
+          node: pve
+    - Uptime Kuma:
+        icon: uptime-kuma.svg
+        href: http://192.168.0.15:3001
+        description: Monitors · Discord alerts
+        siteMonitor: http://192.168.0.15:3001
+        widget:
+          type: uptimekuma
+          url: http://192.168.0.15:3001
+          slug: lab            # LAN-only status page, made by hand in Kuma
+    - Grafana:
+        icon: grafana.svg
+        href: http://192.168.0.15:3000
+        description: Dashboards · alerting
+        siteMonitor: http://192.168.0.15:3000/api/health
+    - Prometheus:
+        icon: prometheus.svg
+        href: http://192.168.0.15:9090
+        description: Metrics · CT 104
+        siteMonitor: http://192.168.0.15:9090/-/healthy
+        widget:
+          type: prometheus
+          url: http://192.168.0.15:9090
+
+- Network:
+    - Pi-hole:
+        icon: pi-hole.svg
+        href: http://192.168.0.20/admin/
+        description: DNS for every VLAN · CT 105
+        siteMonitor: http://192.168.0.20/admin/
+        widget:
+          type: pihole
+          url: http://192.168.0.20
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+    - Omada:
+        icon: omada.svg
+        href: https://192.168.0.30:8043
+        description: Router, switch, APs · self-signed cert
+        siteMonitor: https://192.168.0.30:8043
+
+- AI:
+    - Open WebUI:
+        icon: open-webui-light.svg
+        href: http://192.168.0.23:8080
+        description: Local models + OpenRouter · CT 110
+        siteMonitor: http://192.168.0.23:8080/health
+
+- Home:
+    - Home Assistant:
+        icon: home-assistant.svg
+        href: http://192.168.0.26:8123
+        description: Smart home hub · VM 113
+        siteMonitor: http://192.168.0.26:8123
+
+- Games:
+    - Stardew Valley:
+        icon: mdi-sprout-#4ade80
+        href: http://192.168.0.22:5800
+        description: Server view (VNC, watch-only) · CT 108
+        siteMonitor: http://192.168.0.22:5800
+    - Valheim:
+        icon: mdi-axe-battle-#f59e0b
+        href: http://wiki.lan/homelab/games/
+        description: valheim.example.net:2456 (UDP, join in-game)
+
+- Docs:
+    - Lab wiki:
+        icon: mkdocs.svg
+        href: http://wiki.lan
+        description: This lab, documented · CT 115
+        siteMonitor: http://192.168.0.28   # CT 116 resolves through 1.1.1.1, which has no wiki.lan

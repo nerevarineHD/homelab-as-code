@@ -1,0 +1,50 @@
+---
+# Managed by Ansible (roles/homepage). Places outside the lab. No secrets, no personal links.
+# Docs: https://gethomepage.dev/configs/bookmarks/
+
+- Lab code:
+    - homelab repo:
+        - icon: github-light.svg
+          href: https://github.com/nerevarineHD/homelab
+          description: Private · the lab as code
+    - Pull requests:
+        - icon: github-light.svg
+          href: https://github.com/nerevarineHD/homelab/pulls
+          description: Open PRs to review
+    - Renovate dashboard:
+        - icon: mdi-update
+          href: https://github.com/nerevarineHD/homelab/issues/2
+          description: Pending version updates
+    - homelab-as-code:
+        - icon: github-light.svg
+          href: https://github.com/nerevarineHD/homelab-as-code
+          description: Public, sanitized copy
+
+- Accounts:
+    - Cloudflare:
+        - icon: cloudflare.svg
+          href: https://dash.cloudflare.com
+          description: example.net DNS
+    - Omada cloud:
+        - icon: omada.svg
+          href: https://omada.tplinkcloud.com
+          description: Remote controller access
+    - OpenRouter:
+        - icon: mdi-api
+          href: https://openrouter.ai/activity
+          description: Cloud model usage
+    - Tracker:
+        - icon: mdi-magnet
+          href: "{{HOMEPAGE_VAR_TRACKER_URL}}"   # from Vault: which tracker stays out of the public mirror
+          description: Private tracker
+    # Discord #uptime-kuma-alerts: add the channel link here when there is one.
+
+- Public:
+    - Jellyfin (public):
+        - icon: jellyfin.svg
+          href: https://jellyfin.example.net
+          description: What family and friends use
+    - Seerr (public):
+        - icon: seerr.svg
+          href: https://request.example.net
+          description: Public request page

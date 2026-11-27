@@ -1,0 +1,51 @@
+---
+# CT 116: Homepage (gethomepage.dev) in Docker, the LAN start page at http://home.lan.
+# Every config file is in this role; nothing to back up but the role itself.
+- name: Homepage directories
+  ansible.builtin.file:
+    path: "{{ homepage_dir }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: ["", config, images]
+
+- name: Homepage compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ homepage_dir }}/docker-compose.yml"
+    mode: "0644"
+  notify: Restart homepage
+
+- name: Homepage widget keys from Vault (0600)
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ homepage_dir }}/.env"
+    mode: "0600"
+  no_log: true
+  diff: false
+  notify: Restart homepage
+
+# Copied, not templated: the files hold Homepage's own {{HOMEPAGE_VAR_*}} placeholders.
+- name: Homepage config (tiles, bookmarks, settings, theme)
+  ansible.builtin.copy:
+    src: "config/{{ item }}"
+    dest: "{{ homepage_dir }}/config/{{ item }}"
+    mode: "0644"
+  loop:
+    - settings.yaml
+    - services.yaml
+    - bookmarks.yaml
+    - widgets.yaml
+    - custom.css
+
+- name: Homepage images (logo mark, background)
+  ansible.builtin.copy:
+    src: images/
+    dest: "{{ homepage_dir }}/images/"
+    mode: "0644"
+
+- name: Homepage running
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ homepage_dir }}"
+  register: homepage_up
+  changed_when: "'Started' in homepage_up.stderr or 'Created' in homepage_up.stderr"
