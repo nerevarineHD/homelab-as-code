@@ -70,7 +70,9 @@ resource "proxmox_virtual_environment_vm" "codex" {
     ignore_changes  = [started, disk[0].import_from]
   }
   agent {
-    enabled = false # enable only after Ansible installs and verifies qemu-guest-agent
+    # On since Nov 30: roles/codex installs qemu-guest-agent. Without it Proxmox showed the VM's
+    # host-side memory (page cache included) as ~101% while the guest had 3.4 of 3.9 GB available.
+    enabled = true
   }
   cpu {
     cores = 2

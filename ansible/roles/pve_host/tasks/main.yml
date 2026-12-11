@@ -42,6 +42,40 @@
     enabled: true
     state: started
 
+# ---- nightly copy of the context repo (GitHub Free can't protect main on a private repo)
+- name: Context repo deploy key (read-only; add the .pub on GitHub, see Storage & Backups)
+  ansible.builtin.command:
+    cmd: ssh-keygen -t ed25519 -N "" -C "pve-context-mirror-readonly" -f /root/.ssh/github_context_ro
+    creates: /root/.ssh/github_context_ro
+
+- name: GitHub host key for root
+  ansible.builtin.known_hosts:
+    path: /root/.ssh/known_hosts
+    name: github.com
+    key: "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+
+- name: Context mirror script
+  ansible.builtin.template:
+    src: context-mirror.sh.j2
+    dest: /usr/local/sbin/context-mirror.sh
+    mode: "0755"
+
+- name: Context mirror systemd units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - context-mirror.service
+    - context-mirror.timer
+  notify: Reload systemd
+
+- name: Context mirror timer enabled
+  ansible.builtin.systemd_service:
+    name: context-mirror.timer
+    enabled: true
+    state: started
+
 # ---- vzdump target dataset (storage registration + job: OpenTofu, Phase 4)
 - name: Vzdump dataset
   community.general.zfs:
@@ -49,7 +83,9 @@
     state: present
 
 # ---- exporters
-- name: ZFS exporter binary (installed only if missing)
+# The marker file carries the version (same pattern as Ollama in roles/ai), so a Renovate bump
+# reinstalls. A plain `creates: /usr/local/bin/zfs_exporter` never upgraded (found Nov 29).
+- name: ZFS exporter, only when the version changes - {{ pve_host_zfs_exporter_version }}
   ansible.builtin.shell: |
     set -e
     cd /tmp
@@ -58,8 +94,11 @@
     tar xzf "zfs_exporter-$v.linux-amd64.tar.gz"
     install -m 755 "zfs_exporter-$v.linux-amd64/zfs_exporter" /usr/local/bin/
     rm -rf /tmp/zfs_exporter-"$v"*
+    mkdir -p /var/lib/homelab
+    touch "/var/lib/homelab/zfs_exporter-v$v"
   args:
-    creates: /usr/local/bin/zfs_exporter
+    creates: "/var/lib/homelab/zfs_exporter-v{{ pve_host_zfs_exporter_version }}"
+  notify: Restart zfs_exporter
 
 - name: ZFS exporter unit
   ansible.builtin.copy:
@@ -242,7 +281,7 @@
   notify: Reload network
 
 # ---- gitleaks (secret scan before publishing the public repo; scripts/publish-public.sh)
-- name: Gitleaks binary
+- name: Gitleaks, only when the version changes - {{ pve_host_gitleaks_version }}
   ansible.builtin.shell: |
     set -eo pipefail
     cd /tmp
@@ -250,6 +289,8 @@
     curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v$v/gitleaks_${v}_linux_x64.tar.gz" | tar -xz gitleaks
     install -m 755 gitleaks /usr/local/bin/gitleaks
     rm -f /tmp/gitleaks
+    mkdir -p /var/lib/homelab
+    touch "/var/lib/homelab/gitleaks-v$v"
   args:
     executable: /bin/bash
-    creates: /usr/local/bin/gitleaks
+    creates: "/var/lib/homelab/gitleaks-v{{ pve_host_gitleaks_version }}"

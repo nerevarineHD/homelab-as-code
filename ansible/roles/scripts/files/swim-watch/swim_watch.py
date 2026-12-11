@@ -9,6 +9,9 @@ Stdlib only -- no pip installs needed.
 First run seeds the "seen" list silently (so today's Fall classes don't
 spam you), then every later run alerts only on new activity IDs.
 
+It can also watch specific classes by number (WATCH_NUMBERS), e.g. ones you're
+waitlisted on, and alerts when one goes from no openings to an opening.
+
 Config is via env vars (or edit the defaults below):
   SITE_IDS          ActiveNet site IDs to search, comma-separated; empty = all locations
   NTFY_TOPIC        ntfy.sh topic to push to (pick something unguessable)
@@ -19,6 +22,8 @@ Config is via env vars (or edit the defaults below):
   STATE_FILE        default ./swim_watch_state.json
   MAX_JITTER_SEC    random sleep before polling, default 90
   FAIL_ALERT_AFTER  consecutive failures before a "watcher broken" alert, default 3
+  WATCH_NUMBERS     class numbers to watch for an opening, comma-separated (e.g. 12345,67890);
+                    empty = off. Looked up by number at any pool, ignoring the filters above
   KUMA_PUSH_URL     optional Uptime Kuma push URL (no ?status part); pinged after every good run,
                     so Kuma alerts if the runs stop (CT down, timer broken), not just the site
 """
@@ -66,6 +71,7 @@ STATE_FILE = os.environ.get(
 MAX_JITTER_SEC = int(os.environ.get("MAX_JITTER_SEC", "90"))
 FAIL_ALERT_AFTER = int(os.environ.get("FAIL_ALERT_AFTER", "3"))
 KUMA_PUSH_URL = os.environ.get("KUMA_PUSH_URL", "")
+WATCH_NUMBERS = [n.strip().lstrip("#") for n in os.environ.get("WATCH_NUMBERS", "").split(",") if n.strip()]
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 
 
@@ -73,7 +79,7 @@ def log(msg):
     print(f"{datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
 
 
-def build_body():
+def build_body(search=None):
     p = {
         "skills": [], "time_after_str": "", "days_of_week": "0000000",
         "activity_select_param": None, "center_ids": [], "time_before_str": "",
@@ -85,16 +91,16 @@ def build_body():
         "max_age": None, "is_drop_in": False, "family_member_ids": [],
         "custom_price_from": "", "custom_price_to": "",
     }
-    p.update(SEARCH)
+    p.update(SEARCH if search is None else search)
     return {"activity_search_pattern": p, "activity_transfer_pattern": {}}
 
 
-def fetch_all():
+def fetch_all(search=None):
     items, page = [], 1
     while True:
         req = urllib.request.Request(
             URL,
-            data=json.dumps(build_body()).encode(),
+            data=json.dumps(build_body(search)).encode(),
             method="POST",
             headers={
                 "Content-Type": "application/json;charset=utf-8",
@@ -157,6 +163,40 @@ def describe(a):
     if reg:
         lines.append(f"Online reg opens: {reg}")
     return "\n".join(lines)
+
+
+def openings(a):
+    """Open spots as an int; 0 when the listing says Full or gives nothing usable."""
+    try:
+        return max(int(str(a.get("openings")).strip()), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def class_page(a):
+    return f"https://anc.apm.activecommunities.com/seattle/activity/search/detail/{a.get('id')}?onlineSiteId=0"
+
+
+def check_watched(state):
+    """Alert when a watched class goes from no openings to at least one. Returns how many were found."""
+    watched = state.setdefault("watched", {})
+    found = 0
+    for number in WATCH_NUMBERS:
+        hits = [a for a in fetch_all({"activity_keyword": number}) if str(a.get("number")) == number]
+        if not hits:
+            log(f"watched #{number}: not found")
+            continue
+        found += 1
+        a = hits[0]
+        now = openings(a)
+        before = watched.get(number, {}).get("openings", 0)
+        watched[number] = {"openings": now, "checked": datetime.now().isoformat(timespec="seconds")}
+        if now > 0 and before == 0:
+            log(f"watched #{number}: {now} opening(s)")
+            notify(f"Opening in #{number}! Grab it now", describe(a), class_page(a), "urgent")
+        else:
+            log(f"watched #{number}: {now} opening(s), was {before}")
+    return found
 
 
 def kuma_push(msg):
@@ -231,8 +271,15 @@ def main():
     else:
         log(f"no new listings ({len(items)} total)")
 
+    watched = 0
+    if WATCH_NUMBERS:
+        try:
+            watched = check_watched(state)
+        except Exception as e:  # a failed watch lookup is logged; the next run tries again
+            log(f"watch lookup failed: {e}")
+
     save_state(state)
-    kuma_push(f"OK, {len(items)} listing(s)")
+    kuma_push(f"OK, {len(items)} listing(s)" + (f", watching {watched}/{len(WATCH_NUMBERS)}" if WATCH_NUMBERS else ""))
 
 
 if __name__ == "__main__":

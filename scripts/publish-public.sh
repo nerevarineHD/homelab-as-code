@@ -24,6 +24,8 @@ EXCLUDE=(
   --exclude=ansible/group_vars/all/vault.yml
   --exclude='*.vault'                      # vault-encrypted files (restic password, rclone config)
   --exclude='*.private.conf'               # the scrub terms themselves
+  --exclude=.github/workflows/context-mcp.yml  # builds cloudflare/, which isn't published
+  --exclude=.github/workflows/personal-com.yml  # same
 )
 
 # Private terms (the real names to swap out and to block) live in a file that is itself never

@@ -24,6 +24,7 @@ scripts_jobs:
     timeout: 120
     env:
       SITE_IDS: "{{ vault_swim_watch_site_ids }}"   # which pool(s): in the vault so the public copy doesn't name one
+      WATCH_NUMBERS: "{{ vault_swim_watch_numbers | default('') }}"   # waitlisted classes to watch for an opening; vault, same reason
       DISCORD_WEBHOOK: "{{ scripts_discord_webhook }}"
       DISCORD_USERNAME: Swim Watch
       DISCORD_MENTION: "{{ scripts_discord_mention }}"

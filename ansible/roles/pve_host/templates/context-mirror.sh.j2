@@ -1,0 +1,32 @@
+#!/bin/bash
+# Nightly copy of the context repo (nerevarineHD/context) in /root/mirrors/context.git.
+# GitHub Free can't protect main on a private repo, so this is the fallback if its history is ever rewritten.
+# The fetch never forces and never prunes: a deleted branch stays here, and a force-push makes this run FAIL
+# (Kuma alerts) and the copy keeps the old history. /root goes offsite with restic at 04:30.
+set -uo pipefail
+REPO="git@github.com:nerevarineHD/context.git"
+DIR=/root/mirrors/context.git
+PUSH_URL="{{ 'http://192.168.0.15:3001/api/push/' ~ kuma_push_context_mirror if kuma_push_context_mirror else '' }}"
+export GIT_SSH_COMMAND="ssh -i /root/.ssh/github_context_ro -o IdentitiesOnly=yes -o BatchMode=yes"
+
+if [ ! -d "$DIR" ]; then
+  mkdir -p "$(dirname "$DIR")"
+  git clone --bare --quiet "$REPO" "$DIR" || { echo "FAILED: first clone (is the deploy key on GitHub?)" >&2; exit 1; }
+  echo "Cloned $(git -C "$DIR" rev-parse --short main)"
+else
+  before=$(git -C "$DIR" rev-parse --short main)
+  # No '+' in the refspecs: anything that isn't a fast-forward is refused, not overwritten.
+  if ! git -C "$DIR" fetch --no-prune "$REPO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'; then
+    echo "FAILED: fetch refused or failed. If it says 'non-fast-forward', history on GitHub was rewritten;" >&2
+    echo "the copy still has the old history. See the Storage & Backups page." >&2
+    exit 1
+  fi
+  after=$(git -C "$DIR" rev-parse --short main)
+  if [ "$before" = "$after" ]; then echo "Up to date at $after"; else echo "main $before -> $after"; fi
+fi
+
+git -C "$DIR" fsck --connectivity-only --no-progress || { echo "FAILED: fsck" >&2; exit 1; }
+
+if [ -n "$PUSH_URL" ]; then
+  curl -fsS -m 10 "${PUSH_URL}?status=up&msg=OK" >/dev/null || echo "Kuma push failed" >&2
+fi

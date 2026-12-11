@@ -1,6 +1,6 @@
 services:
   seerr:
-    image: ghcr.io/seerr-team/seerr:v3.4.1
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     container_name: seerr
     init: true
     environment:
@@ -12,7 +12,7 @@ services:
       - ./seerr/config:/app/config
     restart: unless-stopped
   doplarr:
-    image: ghcr.io/activexray/doplarr_rs:latest@sha256:3487e7193f14f8f7e290c69e9355a5ded548853ffa18b62178486ca33ce76820
+    image: ghcr.io/activexray/doplarr_rs:latest@sha256:982c1782c751d5c71829d9b94a12fb283ab9e74072791d2b15789ef6ff83bdda
     container_name: doplarr
     restart: unless-stopped
     volumes:
@@ -33,7 +33,7 @@ services:
   unpackerr:
     # Unpacks RAR releases so Sonarr/Radarr can import them. The .rar files stay for seeding;
     # the extracted copy is deleted 5 min after import. Runs as root like the rest of the stack.
-    image: ghcr.io/unpackerr/unpackerr:1.0.1
+    image: ghcr.io/unpackerr/unpackerr:v1.1.0
     container_name: unpackerr
     env_file: unpackerr.env          # UN_*_API_KEY from Vault (0600)
     environment:

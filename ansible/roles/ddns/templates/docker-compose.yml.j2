@@ -1,7 +1,7 @@
 # Managed by Ansible (roles/ddns). Keeps the listed example.net records pointed at the home IP.
 services:
   cloudflare-ddns:
-    image: favonia/cloudflare-ddns:1.17.1
+    image: favonia/cloudflare-ddns:1.18.0
     container_name: cloudflare-ddns
     restart: unless-stopped
     user: "1000:1000"

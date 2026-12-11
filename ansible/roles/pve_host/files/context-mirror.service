@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly copy of the context repo from GitHub
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Environment=HOME=/root
+Type=oneshot
+ExecStart=/usr/bin/flock -n /run/context-mirror.lock /usr/local/sbin/context-mirror.sh
